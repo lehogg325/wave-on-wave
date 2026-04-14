@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --color-deep-space: #0D0D14;
+  --color-lunar-white: #F5F2EC;
+  --color-teletype-ink: #1A1A1A;
+  --color-signal-orange: #FF4F00;
+  --color-chrome-yellow: #FFA300;
+  --color-celestial-blue: #4997D0;
+  --color-vacuum-tube-amber: #C97B2F;
+  --color-oxidized-copper: #5F8A6E;
+  --color-blueprint-indigo: #263D6B;
+  --color-photographic-gray: #8C8C8C;
+  --color-newsprint: #EDE8DC;
+
+  /* ITU radio service colors — matched to NTIA chart palette */
+  --svc-fixed:                       #1E3A5F;
+  --svc-mobile:                      #2874A6;
+  --svc-land-mobile:                 #1A7A5E;
+  --svc-aeronautical-mobile:         #C0392B;
+  --svc-maritime-mobile:             #0097A7;
+  --svc-broadcasting:                #E6B800;
+  --svc-amateur:                     #27A050;
+  --svc-amateur-satellite:           #58C870;
+  --svc-radionavigation:             #7D3C98;
+  --svc-aeronautical-radionavigation:#A569BD;
+  --svc-maritime-radionavigation:    #5B2C6F;
+  --svc-radionavigation-satellite:   #C39BD3;
+  --svc-radiolocation:               #7E6000;
+  --svc-radiodetermination-satellite:#B8860B;
+  --svc-fixed-satellite:             #C05000;
+  --svc-mobile-satellite:            #E07828;
+  --svc-broadcasting-satellite:      #B8860B;
+  --svc-aeronautical-mobile-satellite:#D4846A;
+  --svc-meteorological-aids:         #117A65;
+  --svc-meteorological-satellite:    #45B39D;
+  --svc-earth-exploration-satellite: #0E6655;
+  --svc-space-research:              #154360;
+  --svc-space-operation:             #4A6278;
+  --svc-inter-satellite:             #5B2C8A;
+  --svc-radio-astronomy:             #7B241C;
+  --svc-standard-frequency:         #8A9BA8;
+  --svc-not-allocated:               #1C1C28;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--color-deep-space);
+  color: var(--color-lunar-white);
+  font-family: 'Lora', Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

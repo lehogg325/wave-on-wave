@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -L --http1.1 -o fcctable.docx \"https://www.fcc.gov/sites/default/files/fcctable.docx\" -w \"%{http_code}\")",
+      "Bash(ls -lh \"/Users/lukehogg/Desktop/Claude Code/Wave on Wave/\"*.md \"/Users/lukehogg/Desktop/Claude Code/Wave on Wave/\"*.docx)",
+      "Bash(python3 -c \"import docx; print\\('docx available'\\)\")",
+      "Bash(pip3 install:*)"
+    ]
+  }
+}
