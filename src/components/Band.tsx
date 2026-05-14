@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import type { SpectrumBand } from '../types/spectrum'
 import { serviceColor, serviceShortName } from '../types/spectrum'
 import { formatFrequency, logScaleLeft, logScaleWidth } from '../utils/frequency'
@@ -127,8 +128,8 @@ export default function Band({
         }} />
       )}
 
-      {/* Hover tooltip — uses fixed positioning to escape overflow:hidden */}
-      {hovered && !dimmed && (
+      {/* Hover tooltip — portalled to body so it escapes all stacking contexts */}
+      {hovered && !dimmed && createPortal(
         <div style={{
           position: 'fixed',
           left: Math.min(Math.max(mousePos.x, 130), window.innerWidth - 130),
@@ -163,7 +164,8 @@ export default function Band({
               </div>
             ))
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )
