@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import type { SpectrumBand } from '../types/spectrum'
 import { serviceColor } from '../types/spectrum'
 import { formatFrequency } from '../utils/frequency'
+import { useMediaQuery } from '../utils/useMediaQuery'
 
 interface DetailPanelProps {
   band: SpectrumBand | null
@@ -23,7 +24,7 @@ export default function DetailPanel({ band, onClose, reviewMode }: DetailPanelPr
   }, [onClose])
 
   const isOpen = band !== null
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
+  const isMobile = useMediaQuery('(max-width: 767px)')
 
   const panelStyle: React.CSSProperties = {
     position: 'fixed',
@@ -187,8 +188,8 @@ export default function DetailPanel({ band, onClose, reviewMode }: DetailPanelPr
             </div>
           ) : (
             <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-              {band.strips.filter(s => s.service !== 'NOT ALLOCATED').map((strip, i) => (
-                <li key={i} style={{
+              {band.strips.filter(s => s.service !== 'NOT ALLOCATED').map((strip) => (
+                <li key={strip.service} style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
@@ -263,10 +264,10 @@ export default function DetailPanel({ band, onClose, reviewMode }: DetailPanelPr
               REGULATORY CITATIONS
             </div>
             <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-              {band.rule_citations.map((cite, i) => {
+              {band.rule_citations.map((cite) => {
                 const href = makeCitationHref(cite)
                 return (
-                  <li key={i} style={{
+                  <li key={cite} style={{
                     display: 'flex',
                     alignItems: 'baseline',
                     gap: 8,

@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from 'react'
 import Fuse from 'fuse.js'
 import type { ItuService, SpectrumBand } from '../types/spectrum'
 import { serviceColor } from '../types/spectrum'
+import { useMediaQuery } from '../utils/useMediaQuery'
 
 // Services to show as filter toggles (most common ones)
 const FILTER_SERVICES: { id: ItuService; label: string }[] = [
@@ -33,6 +34,9 @@ export default function FilterBar({ bands, onDimmedChange }: FilterBarProps) {
   const [activeServices, setActiveServices] = useState<Set<ItuService>>(new Set())
   const [fedFilter, setFedFilter] = useState<FedFilter>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [filtersExpanded, setFiltersExpanded] = useState(false)
+
+  const isMobile = useMediaQuery('(max-width: 767px)')
 
   const fuse = useMemo(() => new Fuse(bands, {
     keys: ['label', 'strips.service'],
@@ -67,30 +71,30 @@ export default function FilterBar({ bands, onDimmedChange }: FilterBarProps) {
     return dimmed
   }, [bands, fuse])
 
-  function toggleService(svc: ItuService) {
+  const toggleService = useCallback((svc: ItuService) => {
     const next = new Set(activeServices)
     if (next.has(svc)) next.delete(svc)
     else next.add(svc)
     setActiveServices(next)
     onDimmedChange(computeDimmed(next, fedFilter, searchQuery))
-  }
+  }, [computeDimmed, activeServices, fedFilter, searchQuery, onDimmedChange])
 
-  function setFed(val: FedFilter) {
+  const setFed = useCallback((val: FedFilter) => {
     setFedFilter(val)
     onDimmedChange(computeDimmed(activeServices, val, searchQuery))
-  }
+  }, [computeDimmed, activeServices, searchQuery, onDimmedChange])
 
-  function handleSearch(q: string) {
+  const handleSearch = useCallback((q: string) => {
     setSearchQuery(q)
     onDimmedChange(computeDimmed(activeServices, fedFilter, q))
-  }
+  }, [computeDimmed, activeServices, fedFilter, onDimmedChange])
 
-  function clearAll() {
+  const clearAll = useCallback(() => {
     setActiveServices(new Set())
     setFedFilter('all')
     setSearchQuery('')
     onDimmedChange(null)
-  }
+  }, [onDimmedChange])
 
   const btnBase: React.CSSProperties = {
     fontFamily: "'IBM Plex Mono', monospace",
@@ -107,103 +111,152 @@ export default function FilterBar({ bands, onDimmedChange }: FilterBarProps) {
     lineHeight: 1.5,
   }
 
+  const activeCount = activeServices.size + (fedFilter !== 'all' ? 1 : 0) + (searchQuery.trim() ? 1 : 0)
+  const showFilters = !isMobile || filtersExpanded
+
   return (
     <div style={{
       padding: '10px 24px',
       borderBottom: '1px solid rgba(140,140,140,0.12)',
       backgroundColor: 'rgba(13,13,20,0.97)',
-      position: 'sticky',
-      top: 0,
       zIndex: 20,
       flexShrink: 0,
     }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
-
-        {/* Service toggles */}
-        {FILTER_SERVICES.map(svc => {
-          const active = activeServices.has(svc.id)
-          const color = serviceColor(svc.id)
-          return (
-            <button
-              key={svc.id}
-              onClick={() => toggleService(svc.id)}
-              aria-pressed={active}
-              style={{
-                ...btnBase,
-                borderColor: color,
-                borderLeftWidth: 3,
-                color: active ? 'var(--color-deep-space)' : color,
-                backgroundColor: active ? color : 'transparent',
-              }}
-            >
-              {svc.label}
-            </button>
-          )
-        })}
-
-        {/* Divider */}
-        <div style={{ width: 1, height: 16, backgroundColor: 'rgba(140,140,140,0.25)', margin: '0 3px' }} />
-
-        {/* Fed/Non-Fed three-state */}
-        {(['all', 'federal', 'non-federal'] as FedFilter[]).map(val => {
-          const labels = { all: 'ALL', federal: 'FED', 'non-federal': 'NON-FED' }
-          const active = fedFilter === val
-          return (
-            <button
-              key={val}
-              onClick={() => setFed(val)}
-              aria-pressed={active}
-              style={{
-                ...btnBase,
-                borderColor: active ? 'var(--color-celestial-blue)' : 'rgba(140,140,140,0.35)',
-                color: active ? 'var(--color-deep-space)' : 'var(--color-photographic-gray)',
-                backgroundColor: active ? 'var(--color-celestial-blue)' : 'transparent',
-              }}
-            >
-              {labels[val]}
-            </button>
-          )
-        })}
-
-        {/* Divider */}
-        <div style={{ width: 1, height: 16, backgroundColor: 'rgba(140,140,140,0.25)', margin: '0 3px' }} />
-
-        {/* Search */}
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={e => handleSearch(e.target.value)}
-          placeholder="SEARCH..."
-          aria-label="Search spectrum allocations"
-          style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: '10px',
-            letterSpacing: '0.06em',
-            backgroundColor: 'transparent',
-            border: '1px solid rgba(140,140,140,0.35)',
-            color: 'var(--color-lunar-white)',
-            padding: '3px 8px',
-            outline: 'none',
-            width: 120,
-          }}
-        />
-
-        {hasActiveFilters && (
+      {/* Mobile toggle row */}
+      {isMobile && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: filtersExpanded ? 8 : 0 }}>
           <button
-            onClick={clearAll}
+            onClick={() => setFiltersExpanded(e => !e)}
             style={{
               ...btnBase,
-              border: 'none',
-              borderBottom: '1px solid var(--color-signal-orange)',
-              color: 'var(--color-signal-orange)',
-              marginLeft: 'auto',
-              background: 'none',
+              borderColor: activeCount > 0 ? 'var(--color-signal-orange)' : 'rgba(140,140,140,0.35)',
+              color: activeCount > 0 ? 'var(--color-signal-orange)' : 'var(--color-photographic-gray)',
             }}
           >
-            CLEAR
+            {filtersExpanded ? 'HIDE FILTERS' : `FILTERS${activeCount > 0 ? ` (${activeCount})` : ''}`}
           </button>
-        )}
-      </div>
+          {hasActiveFilters && !filtersExpanded && (
+            <button
+              onClick={clearAll}
+              style={{
+                ...btnBase,
+                border: 'none',
+                borderBottom: '1px solid var(--color-signal-orange)',
+                color: 'var(--color-signal-orange)',
+                background: 'none',
+              }}
+            >
+              CLEAR
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Filter controls — always visible on desktop, toggled on mobile */}
+      {showFilters && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
+
+          {/* Service toggles */}
+          {FILTER_SERVICES.map(svc => {
+            const active = activeServices.has(svc.id)
+            const color = serviceColor(svc.id)
+            return (
+              <button
+                key={svc.id}
+                onClick={() => toggleService(svc.id)}
+                aria-pressed={active}
+                style={{
+                  ...btnBase,
+                  borderColor: color,
+                  borderLeftWidth: 3,
+                  color: active ? 'var(--color-deep-space)' : color,
+                  backgroundColor: active ? color : 'transparent',
+                }}
+              >
+                {svc.label}
+              </button>
+            )
+          })}
+
+          {/* Divider */}
+          <div style={{ width: 1, height: 16, backgroundColor: 'rgba(140,140,140,0.25)', margin: '0 3px' }} />
+
+          {/* Fed/Non-Fed three-state */}
+          {(['all', 'federal', 'non-federal'] as FedFilter[]).map(val => {
+            const labels = { all: 'ALL', federal: 'FED', 'non-federal': 'NON-FED' }
+            const active = fedFilter === val
+            return (
+              <button
+                key={val}
+                onClick={() => setFed(val)}
+                aria-pressed={active}
+                style={{
+                  ...btnBase,
+                  borderColor: active ? 'var(--color-celestial-blue)' : 'rgba(140,140,140,0.35)',
+                  color: active ? 'var(--color-deep-space)' : 'var(--color-photographic-gray)',
+                  backgroundColor: active ? 'var(--color-celestial-blue)' : 'transparent',
+                }}
+              >
+                {labels[val]}
+              </button>
+            )
+          })}
+
+          {/* Divider */}
+          <div style={{ width: 1, height: 16, backgroundColor: 'rgba(140,140,140,0.25)', margin: '0 3px' }} />
+
+          {/* Search */}
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={e => handleSearch(e.target.value)}
+            placeholder="SEARCH..."
+            aria-label="Search spectrum allocations"
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: '10px',
+              letterSpacing: '0.06em',
+              backgroundColor: 'transparent',
+              border: '1px solid rgba(140,140,140,0.35)',
+              color: 'var(--color-lunar-white)',
+              padding: '3px 8px',
+              outline: 'none',
+              width: 120,
+            }}
+          />
+
+          {hasActiveFilters && !isMobile && (
+            <button
+              onClick={clearAll}
+              style={{
+                ...btnBase,
+                border: 'none',
+                borderBottom: '1px solid var(--color-signal-orange)',
+                color: 'var(--color-signal-orange)',
+                marginLeft: 'auto',
+                background: 'none',
+              }}
+            >
+              CLEAR
+            </button>
+          )}
+
+          {hasActiveFilters && isMobile && (
+            <button
+              onClick={clearAll}
+              style={{
+                ...btnBase,
+                border: 'none',
+                borderBottom: '1px solid var(--color-signal-orange)',
+                color: 'var(--color-signal-orange)',
+                background: 'none',
+              }}
+            >
+              CLEAR ALL
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

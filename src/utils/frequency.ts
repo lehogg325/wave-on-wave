@@ -54,28 +54,6 @@ export function logScaleLeft(
  * Generate frequency tick positions within a decade for display.
  */
 export function generateTicks(rowMin: number, rowMax: number): number[] {
-  const ticks: number[] = [rowMin]
-  // Generate round-number ticks within the decade
-  const unit = rowMin
-
-  // Choose tick interval based on the decade
-  const intervals: number[] = []
-  if (unit >= 1e9) {
-    // GHz: tick at 2x, 3x, 5x, 7x of rowMin
-    for (const m of [2, 3, 5, 7]) intervals.push(unit * m)
-  } else if (unit >= 1e6) {
-    // MHz range
-    for (const m of [2, 3, 5, 7]) intervals.push(unit * m)
-  } else if (unit >= 1e3) {
-    // kHz range
-    for (const m of [2, 3, 5, 7]) intervals.push(unit * m)
-  } else {
-    for (const m of [2, 3, 5, 7]) intervals.push(unit * m)
-  }
-
-  for (const t of intervals) {
-    if (t > rowMin && t < rowMax) ticks.push(t)
-  }
-  ticks.push(rowMax)
-  return ticks
+  const mid = [2, 3, 5, 7].map(m => rowMin * m).filter(t => t > rowMin && t < rowMax)
+  return [rowMin, ...mid, rowMax]
 }

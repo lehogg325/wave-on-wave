@@ -70,7 +70,7 @@ export default function Band({
 
         return (
           <div
-            key={i}
+            key={strip.service}
             style={{
               position: 'absolute',
               left: 0,
@@ -131,9 +131,9 @@ export default function Band({
       {hovered && !dimmed && (
         <div style={{
           position: 'fixed',
-          left: mousePos.x,
-          top: mousePos.y - 12,
-          transform: 'translate(-50%, -100%)',
+          left: Math.min(Math.max(mousePos.x, 130), window.innerWidth - 130),
+          top: mousePos.y > 260 ? mousePos.y - 12 : mousePos.y + 28,
+          transform: mousePos.y > 260 ? 'translate(-50%, -100%)' : 'translate(-50%, 0)',
           backgroundColor: '#111118',
           border: '1px solid var(--color-signal-orange)',
           padding: '6px 10px',
@@ -153,8 +153,8 @@ export default function Band({
               NOT ALLOCATED
             </div>
           ) : (
-            strips.filter(s => s.service !== 'NOT ALLOCATED').map((s, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 1 }}>
+            strips.filter(s => s.service !== 'NOT ALLOCATED').map((s) => (
+              <div key={s.service} style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 1 }}>
                 <div style={{
                   width: 8, height: 8, flexShrink: 0,
                   backgroundColor: serviceColor(s.service),

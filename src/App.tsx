@@ -1,9 +1,11 @@
 import { useState, useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import './index.css'
 import type { SpectrumBand } from './types/spectrum'
 import SpectrumViewer from './components/SpectrumViewer'
 import DetailPanel from './components/DetailPanel'
 import FilterBar from './components/FilterBar'
+import Legend from './components/Legend'
 import spectrumData from './data/spectrum.json'
 
 const bands = spectrumData as SpectrumBand[]
@@ -13,18 +15,32 @@ const reviewMode =
   import.meta.env.DEV
 
 export default function App() {
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
   const [dimmedIds, setDimmedIds] = useState<Set<string> | null>(null)
+  const [legendOpen, setLegendOpen] = useState(false)
+
+  const selectedId = searchParams.get('band')
 
   const selectedBand = selectedId
     ? bands.find(b => b.id === selectedId) ?? null
     : null
 
   const handleBandClick = useCallback((band: SpectrumBand) => {
-    setSelectedId(prev => prev === band.id ? null : band.id)
-  }, [])
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev)
+      if (next.get('band') === band.id) next.delete('band')
+      else next.set('band', band.id)
+      return next
+    }, { replace: true })
+  }, [setSearchParams])
 
-  const handlePanelClose = useCallback(() => setSelectedId(null), [])
+  const handlePanelClose = useCallback(() => {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev)
+      next.delete('band')
+      return next
+    }, { replace: true })
+  }, [setSearchParams])
 
   const totalVerified = reviewMode ? bands.filter(b => b.verified).length : 0
 
@@ -41,38 +57,66 @@ export default function App() {
         padding: '24px 24px 18px',
         borderBottom: '1px solid var(--color-signal-orange)',
         flexShrink: 0,
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between',
+        gap: 16,
       }}>
-        <div style={{
-          fontFamily: "'IBM Plex Mono', monospace",
-          fontSize: '11px',
-          fontWeight: 600,
-          letterSpacing: '0.18em',
-          textTransform: 'uppercase',
-          color: 'var(--color-signal-orange)',
-          marginBottom: 8,
-        }}>
-          THE ANSIBLE SPECTRUM EXPLORER
+        <div>
+          <div style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: '11px',
+            fontWeight: 600,
+            letterSpacing: '0.18em',
+            textTransform: 'uppercase',
+            color: 'var(--color-signal-orange)',
+            marginBottom: 8,
+          }}>
+            THE ANSIBLE SPECTRUM EXPLORER
+          </div>
+          <h1 style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontWeight: 700,
+            fontSize: 'clamp(18px, 3vw, 34px)',
+            letterSpacing: '-0.02em',
+            lineHeight: 1.1,
+            color: 'var(--color-lunar-white)',
+            margin: '0 0 5px 0',
+          }}>
+            United States Radio Frequency Allocations · Interactive Edition
+          </h1>
+          <p style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: '10px',
+            color: 'var(--color-photographic-gray)',
+            margin: 0,
+            letterSpacing: '0.06em',
+          }}>
+            A PUBLICATION OF THE FOUNDATION FOR AMERICAN INNOVATION
+          </p>
         </div>
-        <h1 style={{
-          fontFamily: "'Playfair Display', Georgia, serif",
-          fontWeight: 700,
-          fontSize: 'clamp(18px, 3vw, 34px)',
-          letterSpacing: '-0.02em',
-          lineHeight: 1.1,
-          color: 'var(--color-lunar-white)',
-          margin: '0 0 5px 0',
-        }}>
-          United States Radio Frequency Allocations · Interactive Edition
-        </h1>
-        <p style={{
-          fontFamily: "'IBM Plex Mono', monospace",
-          fontSize: '10px',
-          color: 'var(--color-photographic-gray)',
-          margin: 0,
-          letterSpacing: '0.06em',
-        }}>
-          A PUBLICATION OF THE FOUNDATION FOR AMERICAN INNOVATION
-        </p>
+        <button
+          onClick={() => setLegendOpen(o => !o)}
+          aria-pressed={legendOpen}
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: '9px',
+            fontWeight: 600,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            padding: '4px 9px',
+            cursor: 'pointer',
+            border: '1px solid',
+            borderColor: legendOpen ? 'var(--color-signal-orange)' : 'rgba(140,140,140,0.4)',
+            color: legendOpen ? 'var(--color-deep-space)' : 'var(--color-photographic-gray)',
+            backgroundColor: legendOpen ? 'var(--color-signal-orange)' : 'transparent',
+            transition: 'background 0.08s, color 0.08s',
+            flexShrink: 0,
+            marginTop: 2,
+          }}
+        >
+          LEGEND
+        </button>
       </header>
 
       {/* ◈ Divider */}
@@ -116,6 +160,7 @@ export default function App() {
         </div>
 
         <DetailPanel band={selectedBand} onClose={handlePanelClose} reviewMode={reviewMode} />
+        <Legend open={legendOpen} onClose={() => setLegendOpen(false)} />
       </div>
 
       {/* Review counter */}
